@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hip-Flip Cost — NFL Big Data Bowl 2027 explorer</title>
+<style>
+:root{--bg:#0b1220;--card:#131e33;--ink:#e8eef8;--mut:#93a4bd;--acc:#ffb020;--acc2:#2dd4bf;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 48px}
+.badge{display:inline-block;background:#3a2a05;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+h1{font-size:clamp(28px,5vw,44px);margin:14px 0 8px;line-height:1.1}h2{margin:28px 0 10px}
+p{color:var(--mut);line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid #223354;border-radius:16px;padding:18px}
+.metric{font-size:30px;font-weight:800;color:var(--acc2)}.label{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+canvas{width:100%;height:auto;background:#0e1830;border-radius:12px;border:1px solid #223354}
+label{display:block;margin:14px 0 4px;color:var(--mut);font-size:14px}input[type=range]{width:100%}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #223354;text-align:left}th{color:var(--mut)}
+.warn{border-left:4px solid var(--acc);padding:10px 14px;background:#1a2438;border-radius:8px}
+</style></head><body><div class="wrap">
+<span class="badge">SYNTHETIC DEMO — no competition data used yet</span>
+<h1>Hip-Flip Cost</h1>
+<p><strong style="color:var(--ink)">Where the body faces vs where it moves.</strong> Stopwatch times say how fast a prospect finished a Combine drill. They don't say how long his hips pointed the wrong way after the cut. With 10&nbsp;Hz tracking we can measure that misalignment directly — then test, on real data, whether it predicts regular-season separation better than the stopwatch, after position and draft-slot adjustment.</p>
+<p>Built for the <strong style="color:var(--ink)">NFL Big Data Bowl 2027, Open Track</strong> ($45,000: 3×$10,000 finalists + 3×$5,000 runners-up; writeup ≤2,000 words, &lt;10 figures, public notebook; deadline 6 Jan 2027 23:59 UTC). This page is the method explorer; every number below is from a labelled synthetic trace generated in your browser.</p>
+
+<div class="card"><h2 style="margin-top:0">Try a synthetic cut</h2>
+<label>Alignment skill <span id="skillV"></span></label><input id="skill" type="range" min="5" max="98" value="55">
+<label>Entry speed (yd/s) <span id="speedV"></span></label><input id="speed" type="range" min="4" max="10" step="0.1" value="7">
+<label>Cut angle (°) <span id="angleV"></span></label><input id="angle" type="range" min="20" max="120" value="60">
+<canvas id="cv" width="980" height="420" aria-label="Synthetic player trace with orientation arrows"></canvas>
+<p>Path = movement. Arrows = body orientation. The gap between arrow and path after the cut is the hip-flip cost.</p>
+<div class="grid" id="metrics"></div></div>
+
+<h2>Method, in order</h2><div class="grid">
+<div class="card"><div class="label">1 · Features</div><p>Per drill attempt: misalignment integral (deg·s), hip-flip latency, speed retention, exit burst, curvature — from x, y, s, a, orientation, direction at 10 Hz.</p></div>
+<div class="card"><div class="label">2 · Reliability gate</div><p>Split-half / ICC across repeated attempts. A feature that doesn't repeat for the same player is dropped before any outcome model sees it.</p></div>
+<div class="card"><div class="label">3 · Honest outcome test</div><p>Position-normalised game outcome, residualised on draft slot, grouped CV by player, bootstrap CIs, FDR across candidates, temporal holdout by class year.</p></div>
+<div class="card"><div class="label">4 · Kill criteria</div><p>If the effect vanishes after adjustment, we report the null or don't file. No dressed-up noise, no borrowed public-notebook findings.</p></div>
+</div>
+
+<h2>Judging map</h2><div class="card"><table>
+<tr><th>Criterion</th><th>Weight</th><th>How this entry answers it</th></tr>
+<tr><td>Football</td><td>30%</td><td>One decision a scout can use: flag prospects whose hips lag their feet on cuts.</td></tr>
+<tr><td>Data science</td><td>30%</td><td>Reliability gate first, draft-slot residualisation, grouped CV, uncertainty on every claim.</td></tr>
+<tr><td>Writeup</td><td>20%</td><td>≤2,000 words, one hypothesis, placeholders replaced only by real-data results.</td></tr>
+<tr><td>Visualization</td><td>20%</td><td>&lt;10 figures: trace + alignment curve, reliability plot, residual effect with CI.</td></tr></table></div>
+
+<h2>Status &amp; gates</h2><div class="warn"><p style="margin:0">Feature engine + tests are done. Competition data is <strong style="color:var(--ink)">not</strong> used here: joining / accepting Kaggle rules (Open Track) is the entrant's step, after which the notebook scaffold runs on real Combine + game tracking and every synthetic number is replaced. Nothing has been submitted.</p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function trace(skill,speed,angle){let x=0,y=0,o=0,out=[];const lag=Math.max(1,8*(1-skill)),alpha=1-Math.exp(-1/lag);
+for(let i=0;i<40;i++){const dir=i<15?0:angle*Math.min(1,(i-14)/3);o+=(dir-o)*alpha;
+const dip=(i>=15&&i<=18)?(1-0.45*(1-skill)):1;const s=speed*dip;
+x+=s*0.1*Math.cos(dir*Math.PI/180);y+=s*0.1*Math.sin(dir*Math.PI/180);
+out.push({x,y,s,o,dir});}return out;}
+function features(tr){let cut=tr.findIndex((f,i)=>i>=2&&Math.abs(f.dir-tr[i-2].dir)>30);if(cut<0)cut=15;
+let start=null,lat=null;for(let j=cut;j<tr.length;j++){const m=Math.abs(tr[j].o-tr[j].dir);
+if(start===null&&m>15)start=j;else if(start!==null&&m<=15){lat=(j-start)*0.1;break;}}
+const seg=tr.slice(Math.max(0,cut-3),cut+6),sp=seg.map(f=>f.s);
+const retention=Math.min(...sp)/Math.max(...sp);
+const integral=tr.slice(cut,cut+10).reduce((a,f)=>a+Math.abs(f.o-f.dir),0)*0.1;
+return{lat:lat===null?0:lat,retention,integral,cost:integral/Math.max(.01,retention)};}
+function draw(){const skill=$('skill').value/100,speed=+$('speed').value,angle=+$('angle').value;
+$('skillV').textContent='('+$('skill').value+'%)';$('speedV').textContent='('+speed.toFixed(1)+')';$('angleV').textContent='('+angle+'°)';
+const tr=trace(skill,speed,angle),f=features(tr),cv=$('cv'),c=cv.getContext('2d');
+c.clearRect(0,0,cv.width,cv.height);
+// yard lines
+c.strokeStyle='#1d2c4a';for(let i=0;i<10;i++){c.beginPath();c.moveTo(i*110,0);c.lineTo(i*110,420);c.stroke();}
+const sx=x=>60+x*34, sy=y=>360-y*34;
+c.strokeStyle='#2dd4bf';c.lineWidth=4;c.beginPath();tr.forEach((p,i)=>i?c.lineTo(sx(p.x),sy(p.y)):c.moveTo(sx(p.x),sy(p.y)));c.stroke();
+tr.forEach((p,i)=>{if(i%3)return;const r=p.o*Math.PI/180;c.strokeStyle='#ffb020';c.lineWidth=3;c.beginPath();
+c.moveTo(sx(p.x),sy(p.y));c.lineTo(sx(p.x)+26*Math.cos(r),sy(p.y)-26*Math.sin(r));c.stroke();
+c.fillStyle='#e8eef8';c.beginPath();c.arc(sx(p.x),sy(p.y),4,0,7);c.fill();});
+c.fillStyle='#93a4bd';c.font='16px system-ui';c.fillText('SYNTHETIC trace — teal = movement, amber = body orientation',60,34);
+$('metrics').innerHTML=[['Hip-flip latency',f.lat.toFixed(1)+' s'],['Misalignment integral',f.integral.toFixed(1)+' deg·s'],
+['Speed retention',(f.retention*100).toFixed(0)+'%'],['Hip-flip cost',f.cost.toFixed(1)]]
+.map(([l,v])=>`<div class="card"><div class="label">${l}</div><div class="metric">${v}</div></div>`).join('');}
+['skill','speed','angle'].forEach(id=>$(id).addEventListener('input',draw));draw();
+</script></body></html>

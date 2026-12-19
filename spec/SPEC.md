@@ -1,0 +1,6 @@
+# SPEC — Hip-Flip Cost: orientation–velocity alignment from Combine to game
+Hypothesis (to test on real data, not claimed): prospects who re-align body orientation to new movement direction faster after a cut, with less speed loss, create more game separation / yards-after-catch proxy than stopwatch times predict, after position + draft-slot adjustment.
+Features per drill attempt (10 Hz x,y,s,a,o,dir): alignment cos(o-dir), misalignment integral in cut window, hip-flip latency (time from direction change >30° to |o-dir|<15°), speed retention (min/max s in window), exit burst (a in 0.3s post-apex), curvature.
+Reliability gate: split-half / ICC across repeated attempts; drop features below threshold before outcome modelling.
+Outcome model: position-normalised game outcome, residualised on draft slot; grouped CV by player; bootstrap CI; FDR across candidate features; temporal holdout (train earlier classes, test latest) if class years permit.
+Tonight: pure-Python feature engine + synthetic trace generator (labelled SYNTHETIC everywhere), unit tests, static interactive explorer, Kaggle notebook scaffold with data-path TODOs, writeup draft with [REAL RESULT] placeholders. No fake integrations, no invented scores.

@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:14,378
+Hip Flip Cost. Where the body faces, versus where it moves. An explorer for the NFL Big Data Bowl 2027 Open Track. This demo uses synthetic data only. No competition data has been used yet.
+
+2
+00:00:14,378 --> 00:00:22,626
+A stopwatch compresses a cut into one number. It never says how long a prospect's hips kept pointing the wrong way after he changed direction.
+
+3
+00:00:22,626 --> 00:00:33,429
+With ten hertz tracking, we measure it directly: misalignment integral, hip flip latency, speed retention, exit burst, and curvature, for every drill attempt.
+
+4
+00:00:33,429 --> 00:00:47,250
+Reliability comes before outcomes. A feature must repeat for the same player before any model sees it. Then we adjust for position and draft slot, with grouped cross validation and bootstrap confidence intervals.
+
+5
+00:00:47,250 --> 00:00:57,495
+The next step is the entrant joining on Kaggle in the Open Track, then running the notebook on real data. If the effect is null, we report the null. Nothing has been submitted.
