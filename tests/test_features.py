@@ -36,3 +36,10 @@ class TestFeatures(unittest.TestCase):
         tr=[{"x":i,"y":0,"s":5,"a":0,"o":0,"dir":0} for i in range(5)]
         self.assertEqual(curvature(tr,2),0.0)
 if __name__=="__main__": unittest.main()
+
+class TestNoOrientation(unittest.TestCase):
+    def test_real_schema_trace(self):
+        tr=[{"x":i*0.5,"y":0,"s":5,"a":1,"dir":0} for i in range(10)]+[{"x":5,"y":(i)*0.5,"s":4,"a":2,"dir":90} for i in range(10)]
+        f=attempt_features_no_orientation(tr)
+        self.assertGreaterEqual(f["n_cuts"],1); self.assertIsNotNone(f["speed_retention"])
+        self.assertEqual(attempt_features_no_orientation([])["n_cuts"],0)

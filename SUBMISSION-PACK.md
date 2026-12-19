@@ -6,3 +6,4 @@
 - NOT done / Pintu gates: (1) Join competition + accept rules on Kaggle as pintu544, Open Track — by ~23 Dec or drop lane (ClaimCheck week). (2) Confirm data schema/angle conventions, run notebook on real data (PC/Kaggle), replace placeholders, ≤9 figures. (3) File writeup once before deadline; verify submission record. (4) If finalist: Combine presentation + W-8BEN/tax docs.
 - Honesty rules: synthetic numbers never in writeup; no borrowed public-notebook findings; null result = report null or don't file.
 - Collision warning: Kaggle PLE due 6 Jan, ClaimCheck 11 Jan — schedule real-data run 24 Dec–2 Jan, file by 5 Jan.
+- UPDATE 19 Dec: ENTERED (userHasEntered=true, 1,229 teams). Real smoke done — see REAL-SMOKE.md. combine_tracking has NO orientation o; adapted to direction-change features. Within-drill ICC: three-cone speed_retention 0.49, gauntlet recovery 0.45; outcome r weak (−0.14 curvature best, unadjusted). Nothing submitted.

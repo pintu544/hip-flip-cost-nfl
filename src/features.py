@@ -113,3 +113,34 @@ def zscore_by_group(rows, value_key, group_key):
     for r in rows: groups.setdefault(r[group_key], []).append(r[value_key])
     stats = {g: (statistics.mean(v), statistics.pstdev(v) or 1.0) for g, v in groups.items()}
     return [round((r[value_key]-stats[r[group_key]][0])/stats[r[group_key]][1], 4) for r in rows]
+
+def attempt_features_no_orientation(trace, dt=0.1):
+    """Real combine_tracking has x,y,s,a,dis,dir but NO orientation o.
+    Direction-change analogues: cut count, dir-change integral in cut
+    window, speed retention, exit burst, curvature, and recovery latency
+    (time from cut until speed recovers to 90% of pre-cut peak)."""
+    if not trace:
+        return {"n_cuts":0,"dir_change_integral_deg_s":None,"speed_retention":None,
+                "exit_burst":None,"recovery_latency_s":None,"mean_curvature":None,"peak_speed":None}
+    cuts = detect_cuts(trace)
+    base = {"n_cuts":len(cuts),
+            "mean_curvature":round(statistics.mean([curvature(trace,i) for i in range(len(trace))]),4),
+            "peak_speed":round(max(f["s"] for f in trace),3)}
+    if not cuts:
+        return {**base,"dir_change_integral_deg_s":None,"speed_retention":None,
+                "exit_burst":None,"recovery_latency_s":None}
+    def dci(c):
+        seg=trace[c:c+10]
+        return sum(abs(wrap_deg(seg[i]["dir"]-seg[i-1]["dir"])) for i in range(1,len(seg)))*dt
+    def recovery(c):
+        pre=max([f["s"] for f in trace[max(0,c-3):c+1]] or [0])
+        if pre<=0: return None
+        for j in range(c,min(len(trace),c+30)):
+            if trace[j]["s"]>=0.9*pre: return round((j-c)*dt,3)
+        return None
+    rec=[recovery(c) for c in cuts]; rec=[x for x in rec if x is not None]
+    return {**base,
+        "dir_change_integral_deg_s":round(statistics.mean([dci(c) for c in cuts]),3),
+        "speed_retention":round(statistics.mean([speed_retention(trace,c) for c in cuts]),4),
+        "exit_burst":round(statistics.mean([exit_burst(trace,c) for c in cuts]),4),
+        "recovery_latency_s":round(statistics.mean(rec),3) if rec else None}
