@@ -15,4 +15,4 @@ Within-drill (honest): three-cone speed_retention 0.49 (38 players), gauntlet re
 r vs career snaps: curvature −0.14, exit_burst +0.08, dir-integral +0.07, recovery +0.06, speed_retention +0.05, peak +0.03. Weak/null-ish; confounded by position, draft year (2025 rookies truncated), draft slot. No claim until position+year+draft-residualised model with grouped CV.
 
 ## Next
-Drill-specific cut detector (backpedal), position/year/draft adjustment, game_tracking orientation check (335MB–1GB files, sample one season), figures, writeup. File by 5 Jan only with Pintu go; deadline 6 Jan 23:59 UTC. Nothing submitted.
+Drill-specific cut detector (backpedal), position/year/draft adjustment, game_tracking orientation check (335MB–1GB files, sample one season), figures, writeup. File by 5 Jan only with owner go; deadline 6 Jan 23:59 UTC. Nothing submitted.
